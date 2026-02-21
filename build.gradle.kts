@@ -24,12 +24,6 @@ allprojects {
 	repositories {
 		mavenCentral()
 	}
-
-	kotlin {
-		compilerOptions {
-			freeCompilerArgs.addAll("-Xjsr305=strict")
-		}
-	}
 }
 
 // Common dependencies for all modules
@@ -37,7 +31,12 @@ subprojects {
 	apply(plugin = "org.springframework.boot")
 	apply(plugin = "io.spring.dependency-management")
 	apply(plugin = "kotlin")
-	apply(plugin = "kotlin.spring")
+
+	kotlin {
+		compilerOptions {
+			freeCompilerArgs.addAll("-Xjsr305=strict")
+		}
+	}
 
 	// Shared dependencies
 	dependencies {

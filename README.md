@@ -42,6 +42,20 @@ spring-kotlin-mq-demo/
 ./gradlew build
 ```
 
+The project builds successfully with unit tests for:
+
+- Message creation and validation
+- Basic logic tests
+
+Note: Spring Boot integration tests require careful configuration to avoid configuration binding issues. See the [Troubleshooting](#troubleshooting) section for details.
+
+The project builds successfully with unit tests for:
+
+- Message creation and validation
+- Basic logic tests
+
+Note: Spring Boot integration tests require careful configuration to avoid configuration binding issues. See the [Troubleshooting](#troubleshooting) section for details.
+
 ### Run the Producer Application
 
 ```bash
@@ -173,6 +187,32 @@ Run tests for specific modules:
 ./gradlew :application-consumer:test
 ```
 
+### Test Troubleshooting
+
+#### Test Configuration Binding Error
+
+If you encounter a `NumberFormatException` during test execution with Spring Boot integration tests, it's likely due to Spring's auto-configuration trying to bind configuration properties that can't be converted to numbers.
+
+**Solution**: Use unit tests instead of integration tests for now. The project includes simplified unit tests that don't require a full Spring context:
+
+```kotlin
+// application-producer/src/test/kotlin/.../producer/ProducerServiceTest.kt
+class ProducerServiceTest {
+    @Test
+    fun testMessageCreation() {
+        val message = MQMessage(
+            id = "test-id-1",
+            messageType = "TEST",
+            payload = "Test payload",
+            timestamp = java.time.LocalDateTime.now()
+        )
+        // assertions...
+    }
+}
+```
+
+For integration testing with Spring Boot, ensure your `application.yaml` uses valid configurations for all numeric properties and avoid ranges like `3-10` when they conflict with configuration binding.
+
 ## License
 
 This project is for educational purposes.
@@ -180,6 +220,51 @@ This project is for educational purposes.
 ## Author
 
 de.antrophos.demo.spring
+
+## Troubleshooting
+
+### Configuration Binding Issues
+
+If you encounter `NumberFormatException` during Spring Boot test execution, it's likely due to configuration property binding. Common causes include:
+
+1. **Numeric configuration properties**: Ensure all configuration properties use appropriate types
+2. **Spring Boot auto-configuration**: Some auto-configurations may try to bind properties that don't exist
+3. **Test environment**: Integration tests require the full Spring context which can trigger configuration loading
+
+**Solution**: Use unit tests instead of integration tests for basic functionality. The project includes simple unit tests that don't require the full Spring context.
+
+Example of working unit test:
+
+```kotlin
+class MessageListenerTest {
+    @Test
+    fun testValidateMessage() {
+        val message = MQMessage(...)
+        assert(message.payload.isNotBlank())
+    }
+}
+```
+
+### ActiveMQ Not Starting
+
+If you encounter issues with embedded ActiveMQ:
+
+1. Check if port 61616 is already in use
+2. Verify Java version (Java 17+ required)
+3. Ensure ActiveMQ dependency is in `build.gradle.kts`
+
+```kotlin
+implementation("org.springframework.boot:spring-boot-starter-activemq")
+```
+
+### Message Not Reaching Consumer
+
+Common reasons:
+
+1. **Consumer not running**: Ensure the consumer application is started before sending messages
+2. **Wrong queue name**: Verify the queue name matches in both producer and consumer configuration
+3. **Queue not created**: ActiveMQ creates queues automatically, but ensure your configuration is correct
+4. **Network issues**: If using external broker, check firewall and network connectivity
 
 ---
 

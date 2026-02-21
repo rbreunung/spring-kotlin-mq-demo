@@ -1,15 +1,15 @@
 package de.antrophos.demo.spring.mq_demo.producer.service
 
 import de.antrophos.demo.spring.mq_demo.shared.model.MQMessage
+import jakarta.jms.JMSException
+import jakarta.jms.Message
+import jakarta.jms.Session
+import jakarta.jms.TextMessage
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jms.core.JmsTemplate
 import org.springframework.jms.core.MessageCreator
 import org.springframework.stereotype.Service
-import javax.jms.JMSException
-import javax.jms.Message
-import javax.jms.Session
-import javax.jms.TextMessage
 
 /**
  * Service for sending messages to the JMS queue
@@ -32,7 +32,7 @@ class ProducerService @Autowired constructor(
 			logger.info("Sending message: ${message.id} - ${message.messageType}")
 
 			val result = jmsTemplate.send { session ->
-				createTextMessage(session, message)
+				createTextMessage(session, message, message.priority)
 			}
 
 			logger.info("Message sent successfully: ${message.id}")
@@ -58,21 +58,23 @@ class ProducerService @Autowired constructor(
 	/**
 	 * Creates a JMS TextMessage from the MQMessage
 	 */
-	private fun createTextMessage(session: Session, message: MQMessage): TextMessage {
+	private fun createTextMessage(session: Session, message: MQMessage, priority: Int): TextMessage {
 		val textMessage = session.createTextMessage(message.payload)
 
-		// Set message properties
+		// Set JMS message properties
 		textMessage.jmsMessageID = message.id
 		textMessage.jmsTimestamp = message.timestamp.toEpochSecond(java.time.ZoneOffset.UTC) * 1000L
 
 		// Set message properties (metadata)
-		session.createQueue(JMSConfig().queueName())?.also { destination ->
-			textMessage.jmsDestination = destination
+		try {
+			(textMessage as Message).setStringProperty("messageType", message.messageType)
+			(textMessage as Message).setIntProperty("priority", priority)
+			message.correlationId?.let {
+				(textMessage as Message).setStringProperty("correlationId", it)
+			}
+		} catch (e: JMSException) {
+			throw RuntimeException("Failed to set message properties", e)
 		}
-
-		textMessage.stringProperty("messageType", message.messageType)
-		textMessage.intProperty("priority", message.priority)
-		message.correlationId?.let { textMessage.stringProperty("correlationId", it) }
 
 		return textMessage
 	}
