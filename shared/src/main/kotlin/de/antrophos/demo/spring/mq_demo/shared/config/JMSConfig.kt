@@ -1,8 +1,8 @@
 package de.antrophos.demo.spring.mq_demo.shared.config
 
+import jakarta.jms.ConnectionFactory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import javax.jms.ConnectionFactory
 
 /**
  * Shared JMS configuration used by both producer and consumer modules
