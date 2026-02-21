@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: producer-service
+  activemq:
+    # Embedded ActiveMQ configuration
+    in-memory: true
+    pool:
+      enabled: false
+    user: null
+    password: null
+
+server:
+  port: 8081
+
+# Logging configuration
+logging:
+  level:
+    de.antrophos.demo.spring.mq_demo.producer: INFO
+    de.antrophos.demo.spring.mq_demo.shared: INFO
+    org.springframework.jms: WARN
+    org.apache.activemq: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ActiveMQ configuration
+spring.jms:
+  pub-sub-domain: false
+  cache:
+    consumers: true
+    session: true
+    destination: true

@@ -64,6 +64,7 @@ This project follows the Spring Boot auto-configuration pattern with minimal man
 - **Tests**: Unit tests in `src/test/kotlin/de/antrophos/demo/spring/mq_demo/`
 
 The project uses Kotlin features including:
+
 - Extension functions
 - DSL (Domain Specific Language) for configuration
 - Coroutines (when added for async operations)

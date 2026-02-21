@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: consumer-service
+  activemq:
+    # Embedded ActiveMQ configuration
+    in-memory: true
+    pool:
+      enabled: false
+    user: null
+    password: null
+
+server:
+  port: 8082
+
+# Logging configuration
+logging:
+  level:
+    de.antrophos.demo.spring.mq_demo.consumer: INFO
+    de.antrophos.demo.spring.mq_demo.shared: INFO
+    org.springframework.jms: INFO
+    org.apache.activemq: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ActiveMQ configuration
+spring.jms:
+  pub-sub-domain: false
+  cache:
+    consumers: true
+    session: true
+    destination: true
+
+# JMS listener configuration
+spring.jms.listener:
+  acknowledge: auto
+  auto-startup: true
+  concurrency: 3-10
+  max-concurrency: 10
