@@ -21,10 +21,22 @@ class ProducerController @Autowired constructor(
 	 * Sends a simple text message
 	 */
 	@PostMapping("/send")
-	fun sendMessage(@RequestBody payload: String): ResponseEntity<Map<String, Any>> {
+	fun sendMessage(@RequestBody payload: Map<String, Any>): ResponseEntity<Map<String, Any>> {
+		val messageContent = payload["message"] as? String ?: return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+			mapOf("success" to false, "error" to "Message content is required")
+		)
+
+		val trimmedMessage = messageContent.trim()
+
+		if (trimmedMessage.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+				mapOf("success" to false, "error" to "Message content cannot be empty")
+			)
+		}
+
 		val message = MQMessage.create(
 			messageType = "TEXT",
-			payload = payload,
+			payload = trimmedMessage,
 			correlationId = java.util.UUID.randomUUID().toString()
 		)
 
@@ -74,10 +86,22 @@ class ProducerController @Autowired constructor(
 	 * Sends a message with high priority
 	 */
 	@PostMapping("/send/high-priority")
-	fun sendHighPriorityMessage(@RequestBody payload: String): ResponseEntity<Map<String, Any>> {
+	fun sendHighPriorityMessage(@RequestBody payload: Map<String, Any>): ResponseEntity<Map<String, Any>> {
+		val messageContent = payload["message"] as? String ?: return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+			mapOf("success" to false, "error" to "Message content is required")
+		)
+
+		val trimmedMessage = messageContent.trim()
+
+		if (trimmedMessage.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+				mapOf("success" to false, "error" to "Message content cannot be empty")
+			)
+		}
+
 		val message = MQMessage.create(
 			messageType = "HIGH_PRIORITY",
-			payload = payload,
+			payload = trimmedMessage,
 			priority = 10
 		)
 

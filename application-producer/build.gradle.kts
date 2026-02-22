@@ -31,11 +31,12 @@ tasks.withType<Test> {
 }
 
 tasks.bootJar {
-	enabled = false
+	enabled = true
+	archiveFileName.set("application-producer.jar")
 }
 
 tasks.jar {
-	enabled = true
+	enabled = false
 }
 
 // Spring Boot application

@@ -8,7 +8,10 @@
       "Bash(./gradlew :shared:dependencies:*)",
       "Bash(./gradlew compileKotlin:*)",
       "Bash(./gradlew:*)",
-      "Bash(test:*)"
+      "Bash(test:*)",
+      "Bash(curl:*)",
+      "Bash(ls:*)",
+      "Bash(head:*)"
     ]
   },
   "outputStyle": "Learning"

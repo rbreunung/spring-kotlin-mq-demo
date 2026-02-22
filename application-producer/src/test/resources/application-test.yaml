@@ -1,0 +1,16 @@
+spring:
+  activemq:
+    in-memory: false
+
+spring.jms:
+  # Disable JMS for tests
+  cache:
+    enabled: false
+  pub-sub-domain: false
+
+# Disable logging during tests
+logging:
+  level:
+    de.antrophos.demo.spring.mq_demo: DEBUG
+    de.antrophos.demo.spring.mq_demo.producer: DEBUG
+    de.antrophos.demo.spring.mq_demo.shared: DEBUG

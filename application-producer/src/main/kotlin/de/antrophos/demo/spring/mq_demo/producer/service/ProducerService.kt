@@ -31,7 +31,7 @@ class ProducerService @Autowired constructor(
 		return try {
 			logger.info("Sending message: ${message.id} - ${message.messageType}")
 
-			val result = jmsTemplate.send { session ->
+			jmsTemplate.send { session ->
 				createTextMessage(session, message, message.priority)
 			}
 

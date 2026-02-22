@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Producer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Message Producer</h1>
+            <p class="subtitle">Send messages to JMS queue via REST API</p>
+        </header>
+
+        <div class="card">
+            <h2>Send Message</h2>
+
+            <form id="messageForm">
+                <div class="form-group">
+                    <label for="messageType">Message Type</label>
+                    <select id="messageType" name="messageType" required>
+                        <option value="TEXT">TEXT</option>
+                        <option value="STRUCTURED">STRUCTURED</option>
+                        <option value="HIGH_PRIORITY">HIGH_PRIORITY</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="messageContent">Message Content *</label>
+                    <textarea
+                        id="messageContent"
+                        name="messageContent"
+                        rows="4"
+                        placeholder="Enter your message here..."
+                        required
+                    ></textarea>
+                </div>
+
+                <!-- Structured Message Options -->
+                <div class="form-group structured-options">
+                    <label for="priority">Priority (0-10)</label>
+                    <input
+                        type="number"
+                        id="priority"
+                        name="priority"
+                        min="0"
+                        max="10"
+                        value="5"
+                        class="priority-input"
+                    >
+                </div>
+
+                <div class="form-group structured-options">
+                    <label for="correlationId">Correlation ID (optional)</label>
+                    <input
+                        type="text"
+                        id="correlationId"
+                        name="correlationId"
+                        placeholder="Optional correlation ID"
+                        class="correlation-input"
+                    >
+                </div>
+
+                <button type="submit" id="sendButton" class="btn-primary">
+                    <span class="btn-text">Send Message</span>
+                    <span class="btn-loading">Sending...</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Response Area -->
+        <div id="responseArea" class="response-area hidden">
+            <div class="card response-card">
+                <h2>Response</h2>
+                <div id="responseContent"></div>
+                <button type="button" id="closeResponse" class="btn-secondary">Close</button>
+            </div>
+        </div>
+
+        <!-- Message History -->
+        <div class="card">
+            <h2>Message History</h2>
+            <div id="messageHistory" class="message-history">
+                <p class="history-placeholder">No messages sent yet</p>
+            </div>
+        </div>
+
+        <footer>
+            <p class="status">Server running on port 8081</p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
