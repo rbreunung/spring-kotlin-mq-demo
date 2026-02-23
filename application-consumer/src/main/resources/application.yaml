@@ -23,6 +23,10 @@ logging:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
+# JMS queue name
+jms:
+  queue-name: demo.queue
+
 # ActiveMQ configuration
 spring.jms:
   pub-sub-domain: false
@@ -35,5 +39,4 @@ spring.jms:
 spring.jms.listener:
   acknowledge: auto
   auto-startup: true
-  concurrency: 3-10
-  max-concurrency: 10
+  concurrency: 3

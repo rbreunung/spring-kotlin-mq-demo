@@ -14,5 +14,8 @@
       "Bash(head:*)"
     ]
   },
-  "outputStyle": "Learning"
+  "outputStyle": "Learning",
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true
+  }
 }

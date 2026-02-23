@@ -5,11 +5,13 @@ import java.time.LocalDateTime
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
 
 /**
  * In-memory message store for storing and retrieving received messages
  * Uses CopyOnWriteArrayList for thread-safe concurrent access
  */
+@Service
 class MessageStore {
 	private val logger = LoggerFactory.getLogger(MessageStore::class.java)
 

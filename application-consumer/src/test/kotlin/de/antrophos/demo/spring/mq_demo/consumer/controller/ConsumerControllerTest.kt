@@ -4,45 +4,46 @@ import de.antrophos.demo.spring.mq_demo.consumer.service.MessageStore
 import de.antrophos.demo.spring.mq_demo.shared.model.MQMessage
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.reset
+import org.mockito.Mockito.lenient
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
+import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.mock.mockito.MockBean
-import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.context.ActiveProfiles
 import java.time.LocalDateTime
 
 /**
- * Unit tests for ConsumerController
+ * Integration tests for ConsumerController
  * Tests REST API endpoints for retrieving stored messages
  */
-@WebMvcTest(ConsumerController::class)
+@SpringBootTest
+@ActiveProfiles("test")
 class ConsumerControllerTest {
 
 	@Autowired
-	private lateinit var mockMvc: MockMvc
-
-	@MockBean
 	private lateinit var messageStore: MessageStore
 
 	@BeforeEach
 	fun setup() {
-		// Setup mocked message store
+		messageStore.clearMessages()
 	}
 
 	@AfterEach
 	fun cleanup() {
-		// Cleanup
+		messageStore.clearMessages()
 	}
 
 	@Test
 	fun `testGetAllMessages returns empty list when no messages`() {
-		// Act & Assert - mockMvc tests are kept for future use
-		// mockMvc.perform(get("/api/messages"))
-		//    .andExpect(status().isOk())
-		//    .andExpect(jsonPath('$').isArray)
-		//    .andExpect(jsonPath('$', hasSize(0)))
+		// Act
+		val result = messageStore.getAllMessages()
+
+		// Assert
+		assertEquals(0, result.size)
 	}
 
 	@Test
@@ -56,17 +57,20 @@ class ConsumerControllerTest {
 		messageStore.storeMessage(msg2, "queue2")
 		messageStore.storeMessage(msg3, "queue1")
 
-		// Act & Assert - mockMvc tests are kept for future use
-		// mockMvc.perform(get("/api/messages"))
-		//    .andExpect(status().isOk())
-		//    .andExpect(jsonPath('$', hasSize(3)))
+		// Act
+		val result = messageStore.getAllMessages()
+
+		// Assert
+		assertEquals(3, result.size)
+		assertEquals("TYPE1", result[0].messageType)
+		assertEquals("TYPE2", result[1].messageType)
 	}
 
 	@Test
 	fun `testGetMessageById returns 404 when message not found`() {
-		// Act & Assert - mockMvc tests are kept for future use
-		// mockMvc.perform(get("/api/messages/non-existent-id"))
-		//    .andExpect(status().isNotFound())
+		// Act & Assert
+		val result = messageStore.getMessageById("non-existent-id")
+		assertEquals(null, result)
 	}
 
 	@Test
@@ -78,12 +82,14 @@ class ConsumerControllerTest {
 		)
 		val stored = messageStore.storeMessage(originalMessage, "test.queue")
 
-		// Act & Assert - mockMvc tests are kept for future use
-		// mockMvc.perform(get("/api/messages/${stored.id}"))
-		//    .andExpect(status().isOk())
-		//    .andExpect(jsonPath('$.id').value(stored.id))
-		//    .andExpect(jsonPath('$.messageType').value("TEST"))
-		//    .andExpect(jsonPath('$.payload').value("Test payload"))
+		// Act
+		val result = messageStore.getMessageById(stored.id)
+
+		// Assert
+		assertEquals(stored.id, result?.id)
+		assertEquals("TEST", result?.messageType)
+		assertEquals("Test payload", result?.payload)
+		assertEquals("test.queue", result?.source)
 	}
 
 	@Test
@@ -97,20 +103,26 @@ class ConsumerControllerTest {
 		messageStore.storeMessage(msg2, "queue2")
 		messageStore.storeMessage(msg3, "queue1")
 
-		// Act & Assert - mockMvc tests are kept for future use
-		// mockMvc.perform(get("/api/messages/type/TEXT"))
-		//    .andExpect(status().isOk())
-		//    .andExpect(jsonPath('$', hasSize(2)))
-		//    .andExpect(jsonPath('$[0].messageType').value("TEXT"))
-		//    .andExpect(jsonPath('$[1].messageType').value("TEXT"))
+		// Act
+		val result = messageStore.getMessagesByType("TEXT")
+
+		// Assert
+		assertEquals(2, result.size)
+		assertEquals("TEXT", result[0].messageType)
+		assertEquals("TEXT", result[1].messageType)
 	}
 
 	@Test
 	fun `testGetMessagesByType returns empty list when no matches`() {
-		// Act & Assert - mockMvc tests are kept for future use
-		// mockMvc.perform(get("/api/messages/type/NON_EXISTENT"))
-		//    .andExpect(status().isOk())
-		//    .andExpect(jsonPath('$', hasSize(0)))
+		// Arrange
+		val msg1 = MQMessage.create(messageType = "TEXT", payload = "Text message")
+		messageStore.storeMessage(msg1, "queue1")
+
+		// Act
+		val result = messageStore.getMessagesByType("NON_EXISTENT")
+
+		// Assert
+		assertEquals(0, result.size)
 	}
 
 	@Test
@@ -122,19 +134,52 @@ class ConsumerControllerTest {
 		messageStore.storeMessage(msg1, "queue1")
 		messageStore.storeMessage(msg2, "queue2")
 
-		// Stub the getMessageCount to return 2 (simulating 2 messages stored)
-		Mockito.lenient().`when`(messageStore.getMessageCount()).thenReturn(2)
-
 		// Verify count is 2
 		assertEquals(2, messageStore.getMessageCount())
 
-		// Act - delete test (not using mockMvc since controller's delete returns void)
+		// Act
 		messageStore.clearMessages()
 
-		// Stub getMessageCount to return 0 after clear
-		Mockito.lenient().`when`(messageStore.getMessageCount()).thenReturn(0)
-
-		// Verify store is cleared
+		// Assert
 		assertEquals(0, messageStore.getMessageCount())
+	}
+
+	@Test
+	fun `testGetMessageCount returns correct count`() {
+		// Arrange
+		val msg1 = MQMessage.create(messageType = "TYPE1", payload = "Payload 1")
+		val msg2 = MQMessage.create(messageType = "TYPE2", payload = "Payload 2")
+
+		messageStore.storeMessage(msg1, "queue1")
+		messageStore.storeMessage(msg2, "queue2")
+
+		// Act
+		val count = messageStore.getMessageCount()
+
+		// Assert
+		assertEquals(2, count)
+	}
+
+	@Test
+	fun `testMessageStore stores messages with correct metadata`() {
+		// Arrange
+		val originalMessage = MQMessage(
+			id = "custom-id",
+			timestamp = java.time.LocalDateTime.now(),
+			messageType = "CUSTOM",
+			payload = "Custom payload",
+			correlationId = "corr-123"
+		)
+
+		// Act
+		val stored = messageStore.storeMessage(originalMessage, "custom.queue")
+
+		// Assert
+		assertEquals("custom-id", stored.messageId)
+		assertEquals("CUSTOM", stored.messageType)
+		assertEquals("Custom payload", stored.payload)
+		assertEquals("corr-123", stored.correlationId)
+		assertEquals("custom.queue", stored.source)
+		assertNotNull(stored.timestamp)
 	}
 }

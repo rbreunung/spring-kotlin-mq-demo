@@ -1,0 +1,29 @@
+spring:
+  activemq:
+    in-memory: true
+    pool:
+      enabled: false
+    user: null
+    password: null
+  jms:
+    # Disable JMS for tests
+    cache:
+      enabled: false
+    pub-sub-domain: false
+    queue-name: test.queue
+  listener:
+    concurrency: 1
+    max-concurrency: 1
+    # Disable concurrency-related configuration to avoid parsing issues
+  activemq.listener:
+    concurrency: 1
+    max-concurrency: 1
+    ack-mode: auto
+    auto-startup: false
+
+# Disable logging during tests
+logging:
+  level:
+    de.antrophos.demo.spring.mq_demo: DEBUG
+    de.antrophos.demo.spring.mq_demo.consumer: DEBUG
+    de.antrophos.demo.spring.mq_demo.shared: DEBUG
