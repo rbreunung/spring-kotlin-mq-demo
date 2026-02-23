@@ -1,70 +1,92 @@
 package de.antrophos.demo.spring.mq_demo.consumer.listener
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import de.antrophos.demo.spring.mq_demo.consumer.service.ConsumerService
+import de.antrophos.demo.spring.mq_demo.shared.model.MQMessage
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jms.annotation.JmsListener
-import org.springframework.stereotype.Component
+import jakarta.jms.Message
+import jakarta.jms.TextMessage
+import jakarta.jms.Session
+import jakarta.jms.Destination
+import org.springframework.beans.factory.annotation.Autowired
 
 /**
- * JMS message listener for receiving messages from the queue
- * Uses @JmsListener annotation for declarative message consumption
+ * JMS Message Listener that receives messages from the queue
+ * Deserializes JSON payloads and delegates to ConsumerService for processing
  */
-@Component
 class MessageListener @Autowired constructor(
 	private val consumerService: ConsumerService
 ) {
 	private val logger = LoggerFactory.getLogger(MessageListener::class.java)
+	private val objectMapper = ObjectMapper()
 
 	/**
-	 * Listens for messages from the demo queue
-	 * Uses JmsListenerContainerFactory from ConsumerConfig
+	 * Listens for messages from the configured queue/topic
+	 * @param message The JMS message received
+	 * @param session The JMS session
+	 * @param destination The destination (queue/topic) where the message was sent
 	 */
-	@JmsListener(destination = "demo.queue", containerFactory = "jmsListenerContainerFactory")
-	fun receiveMessage(messageText: String) {
-		logger.info("Received message from queue: $messageText")
-
+	@JmsListener(
+		destination = "\${jms.queue-name}",
+		containerFactory = "jmsListenerContainerFactory"
+	)
+	fun onMessage(
+		message: Message,
+		session: Session,
+		destination: Destination
+	) {
 		try {
-			// TODO(human): Parse the raw message text into an MQMessage object
-			// You can use Jackson or manual parsing to create the MQMessage
-			// Example: val message = mapper.readValue(messageText, MQMessage::class.java)
-			// For now, we'll pass the raw text to the consumer service
+			logger.info("Received JMS message from ${destination}")
 
-			consumerService.processRawMessage(messageText)
-			logger.info("Successfully processed received message")
+			// Handle text messages
+			if (message is TextMessage) {
+				val text = message.text
+				logger.debug("Raw message content: $text")
+
+				// Parse JSON and process
+				val mqMessage = parseMessage(text)
+				consumerService.processMessage(mqMessage)
+
+				logger.info("Successfully processed message from ${destination}")
+			} else {
+				logger.warn("Received non-text JMS message type: ${message::class.simpleName}")
+				// TODO(human): Handle different message types or binary messages
+			}
 
 		} catch (e: Exception) {
-			logger.error("Error processing received message", e)
-			// TODO(human): Implement error handling, retry logic, or dead letter queue
-			// Consider using Spring Retry or custom error handlers
+			logger.error("Error processing JMS message", e)
+			// TODO(human): Implement error handling, retry, or dead letter queue
+			throw e
+		} finally {
+			// Acknowledge the message (handled by container factory, but cleanup here)
+			try {
+				// No-op for cleanup if JmsUtils is not available
+			} catch (e: Exception) {
+				logger.warn("Error releasing JMS resources", e)
+			}
 		}
 	}
 
 	/**
-	 * Listens for high priority messages
+	 * Parses a JSON string into an MQMessage object
+	 * @param json The JSON string to parse
+	 * @return The MQMessage object, or a fallback message if parsing fails
 	 */
-	@JmsListener(destination = "demo.high-priority.queue", containerFactory = "jmsListenerContainerFactory")
-	fun receiveHighPriorityMessage(messageText: String) {
-		logger.info("Received high priority message from queue: $messageText")
-
-		try {
-			// TODO(human): Process high priority messages differently
-			// Could use a different processing strategy or timeout
-
-			logger.info("Successfully processed high priority message")
-
+	private fun parseMessage(json: String): MQMessage {
+		return try {
+			objectMapper.readValue(json, MQMessage::class.java)
 		} catch (e: Exception) {
-			logger.error("Error processing high priority message", e)
-		}
-	}
+			logger.error("Error parsing JSON message: ${e.message}", e)
 
-	/**
-	 * Listens to a topic for broadcast messages
-	 */
-	@JmsListener(destination = "demo.topic", containerFactory = "jmsListenerContainerFactory")
-	fun receiveTopicMessage(messageText: String) {
-		logger.info("Received message from topic: $messageText")
-		// TODO(human): Implement topic subscription logic
-		// Topics support multiple subscribers and publish-subscribe patterns
+			// TODO(human): Implement fallback handling for parsing failures
+			// Could be: store raw message, send to DLQ, return default message
+
+			MQMessage.create(
+				messageType = "RAW",
+				payload = json,
+				correlationId = "fallback-${System.currentTimeMillis()}"
+			)
+		}
 	}
 }
