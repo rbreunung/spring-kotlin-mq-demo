@@ -81,3 +81,8 @@ The project uses Kotlin features including:
 - Kotlin code uses strict JSR-305 annotations (`-Xjsr305=strict`)
 - Project uses the `kotlin("plugin.spring")` compiler plugin for Spring integration
 - Package naming uses underscores: `de.antrophos.demo.spring.mq_demo` (note the change from hyphens to underscores)
+
+## Workflow Preferences
+
+- **Prefer internal Claude Code tools**: When reading, writing, or modifying files, prefer the internal tools (Read, Write, Edit, Glob, Grep) over shell commands like `cat`, `sed`, `grep`, or `find` whenever possible
+- This ensures better error handling, preserves file metadata, and provides more consistent behavior across different environments
