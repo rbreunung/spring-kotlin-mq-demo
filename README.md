@@ -81,16 +81,19 @@ The consumer application will start on port 8082.
 Both the producer and consumer have web interfaces for easier interaction:
 
 **Producer Web UI:**
-- Access: http://localhost:8081/
+
+- Access: <http://localhost:8081/>
 - Purpose: Send messages to the JMS queue
 - Features: Multiple message types, priority levels, correlation IDs, message history
 
 **Consumer Web UI:**
-- Access: http://localhost:8082/
+
+- Access: <http://localhost:8082/>
 - Purpose: View received messages from the queue
 - Features: Real-time message history, statistics, copy correlation IDs, auto-refresh
 
 **To use both UIs:**
+
 1. Start the consumer first (it will start listening to the queue)
 2. Start the producer
 3. Use the producer UI to send messages

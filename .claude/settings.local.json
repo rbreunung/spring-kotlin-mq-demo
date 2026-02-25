@@ -11,11 +11,13 @@
       "Bash(test:*)",
       "Bash(curl:*)",
       "Bash(ls:*)",
-      "Bash(head:*)"
+      "Bash(head:*)",
+      "WebSearch",
+      "WebFetch(domain:mvnrepository.com)"
     ]
   },
-  "outputStyle": "Learning",
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true
-  }
+  },
+  "outputStyle": "Learning"
 }

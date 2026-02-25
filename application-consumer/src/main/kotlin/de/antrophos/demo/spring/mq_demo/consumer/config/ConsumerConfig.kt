@@ -1,6 +1,5 @@
 package de.antrophos.demo.spring.mq_demo.consumer.config
 
-import de.antrophos.demo.spring.mq_demo.shared.config.JMSConfig
 import jakarta.jms.ConnectionFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean

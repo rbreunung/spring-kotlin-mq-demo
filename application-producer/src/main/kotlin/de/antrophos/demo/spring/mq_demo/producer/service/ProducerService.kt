@@ -7,6 +7,7 @@ import jakarta.jms.Session
 import jakarta.jms.TextMessage
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.jms.core.JmsTemplate
 import org.springframework.jms.core.MessageCreator
 import org.springframework.stereotype.Service
@@ -21,6 +22,9 @@ class ProducerService @Autowired constructor(
 ) {
 	private val logger = LoggerFactory.getLogger(ProducerService::class.java)
 
+	@Value("\${jms.queue-name:demo.queue}")
+	private lateinit var defaultQueueName: String
+
 	/**
 	 * Sends a message to the queue
 	 *
@@ -29,10 +33,24 @@ class ProducerService @Autowired constructor(
 	 */
 	fun sendMessage(message: MQMessage): Boolean {
 		return try {
-			logger.info("Sending message: ${message.id} - ${message.messageType}")
+			logger.info("Sending message: ${message.id} - ${message.messageType} to queue: $defaultQueueName")
 
-			jmsTemplate.send { session ->
-				createTextMessage(session, message, message.priority)
+			jmsTemplate.convertAndSend(defaultQueueName, message.payload) { textMessage ->
+				// Set JMS message properties
+				textMessage.jmsMessageID = message.id
+				textMessage.jmsTimestamp = message.timestamp.toEpochSecond(java.time.ZoneOffset.UTC) * 1000L
+
+				// Set message properties (metadata)
+				try {
+					textMessage.setStringProperty("messageType", message.messageType)
+					textMessage.setIntProperty("priority", message.priority)
+					message.correlationId?.let {
+						textMessage.setStringProperty("correlationId", it)
+					}
+				} catch (e: JMSException) {
+					logger.warn("Failed to set message properties", e)
+				}
+				textMessage
 			}
 
 			logger.info("Message sent successfully: ${message.id}")
