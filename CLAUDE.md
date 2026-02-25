@@ -86,3 +86,11 @@ The project uses Kotlin features including:
 
 - **Prefer internal Claude Code tools**: When reading, writing, or modifying files, prefer the internal tools (Read, Write, Edit, Glob, Grep) over shell commands like `cat`, `sed`, `grep`, or `find` whenever possible
 - This ensures better error handling, preserves file metadata, and provides more consistent behavior across different environments
+
+- **Shell Preference**: On Windows 11, prefer PowerShell (`pwsh`) over bash for shell commands
+  - Use `pwsh` instead of `bash` for terminal operations
+  - PowerShell provides better Windows integration and is more suitable for Windows environments
+  - This is the default behavior when working in this project on Windows
+
+- **Prefer PowerShell (pwsh) over bash on Windows**: When using shell commands, prefer PowerShell syntax and syntax (`pwsh`) over bash, as this project runs on Windows 11
+- Use Unix-style paths in shell commands (forward slashes `/dev/null` not `NUL`) even when using PowerShell

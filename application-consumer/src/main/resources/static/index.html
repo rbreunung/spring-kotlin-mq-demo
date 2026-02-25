@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Consumer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Message Consumer</h1>
+            <p class="subtitle">View received messages from JMS queue</p>
+        </header>
+
+        <div class="card">
+            <h2>Message History</h2>
+            <div id="messageHistory" class="message-history">
+                <p class="history-placeholder">Loading messages...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Statistics</h2>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalMessages">0</div>
+                    <div class="stat-label">Total Messages</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="lastReceived">-</div>
+                    <div class="stat-label">Last Received</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Actions</h2>
+            <div class="actions-container">
+                <button id="refreshMessages" class="btn-primary">Refresh Messages</button>
+                <button id="clearMessages" class="btn-secondary">Clear All Messages</button>
+            </div>
+        </div>
+
+        <footer>
+            <p class="status">Server running on port 8082</p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
