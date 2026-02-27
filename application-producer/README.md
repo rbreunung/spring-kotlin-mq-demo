@@ -17,7 +17,7 @@ This application is the producer component in a Spring Boot application that sen
 
 ### Base URL
 
-```
+```plain
 http://localhost:8081/api/messages
 ```
 
@@ -30,6 +30,7 @@ Send a simple text message to the queue.
 **Endpoint:** `POST /api/messages/send`
 
 **Request Body:**
+
 ```json
 {
   "message": "Your text message here"
@@ -37,6 +38,7 @@ Send a simple text message to the queue.
 ```
 
 **Success Response:**
+
 ```json
 {
   "success": true,
@@ -46,7 +48,9 @@ Send a simple text message to the queue.
 ```
 
 **Error Responses:**
+
 - `400 Bad Request` - If message content is missing or empty
+
 ```json
 {
   "success": false,
@@ -55,6 +59,7 @@ Send a simple text message to the queue.
 ```
 
 **Example Request:**
+
 ```bash
 curl -X POST http://localhost:8081/api/messages/send \
   -H "Content-Type: application/json" \
@@ -70,6 +75,7 @@ Send a message with high priority (priority level 10).
 **Endpoint:** `POST /api/messages/send/high-priority`
 
 **Request Body:**
+
 ```json
 {
   "message": "Urgent message here"
@@ -77,6 +83,7 @@ Send a message with high priority (priority level 10).
 ```
 
 **Success Response:**
+
 ```json
 {
   "success": true,
@@ -86,9 +93,11 @@ Send a message with high priority (priority level 10).
 ```
 
 **Error Responses:**
+
 - `400 Bad Request` - If message content is missing or empty
 
 **Example Request:**
+
 ```bash
 curl -X POST http://localhost:8081/api/messages/send/high-priority \
   -H "Content-Type: application/json" \
@@ -104,6 +113,7 @@ Send a message with custom metadata and priority.
 **Endpoint:** `POST /api/messages/send/structured`
 
 **Request Body:**
+
 ```json
 {
   "type": "ALERT",
@@ -114,12 +124,14 @@ Send a message with custom metadata and priority.
 ```
 
 **Parameters:**
+
 - `type` (string, required): Message type identifier
 - `payload` (string, required): Message content
 - `priority` (integer, optional): Priority level (0-10, defaults to 0)
 - `correlationId` (string, optional): Correlation ID for message tracing
 
 **Success Response:**
+
 ```json
 {
   "success": true,
@@ -130,6 +142,7 @@ Send a message with custom metadata and priority.
 ```
 
 **Example Request:**
+
 ```bash
 curl -X POST http://localhost:8081/api/messages/send/structured \
   -H "Content-Type: application/json" \
@@ -150,6 +163,7 @@ Check if the producer service is running.
 **Endpoint:** `GET /api/messages/health`
 
 **Success Response:**
+
 ```json
 {
   "status": "UP",
@@ -179,6 +193,7 @@ data class MQMessage(
 ### JMS Properties
 
 Each JMS message includes:
+
 - `jmsMessageID`: The message ID
 - `jmsTimestamp`: Timestamp in milliseconds
 - `messageType`: Message type (set as JMS property)
@@ -191,14 +206,15 @@ Each JMS message includes:
 
 ### Using the Web Interface
 
-1. Start the application:
+#### Start the application
+
 ```bash
 ./gradlew bootRun
 ```
 
-2. Open browser: http://localhost:8081
+#### Open browser: <http://localhost:8081>
 
-3. Use the web interface to send messages via REST API
+#### Use the web interface to send messages via REST API
 
 ### Using with Frontend
 
@@ -210,6 +226,7 @@ It provides a user-friendly UI for testing all endpoints.
 ### Integration with Consumer
 
 Messages sent from this producer will be consumed by the consumer application:
+
 - Run consumer: `./gradlew :application-consumer:bootRun`
 - The consumer listens to the same JMS queue
 
@@ -224,6 +241,7 @@ The API follows RESTful conventions for error handling:
 - `200 OK`: Request successful
 
 All error responses include:
+
 - `success`: false
 - `error` (optional): Descriptive error message
 
@@ -238,6 +256,7 @@ Run the unit tests:
 ```
 
 Test coverage includes:
+
 - Valid message payloads
 - Invalid message payloads (empty, null, whitespace)
 - Message type variations
@@ -262,6 +281,7 @@ spring.jms.pub-sub-domain=false
 ### Queue Configuration
 
 Ensure the JMS queue exists:
+
 - Queue name: `DE.ANTHROPOS.DEMO.SPRING.MQ_DEMO.QUEUE`
 
 ---
@@ -277,7 +297,7 @@ Ensure the JMS queue exists:
 
 ### Architecture
 
-```
+```plain
 Client Request → REST Controller → Producer Service → JMS Queue
 ```
 
