@@ -45,7 +45,7 @@ class ProducerService @Autowired constructor(
 				// Set message properties (metadata)
 				try {
 					textMessage.setStringProperty("messageType", message.messageType)
-					textMessage.setIntProperty("priority", message.priority)
+					textMessage.jmsPriority = message.priority
 					message.correlationId?.let {
 						textMessage.setStringProperty("correlationId", it)
 					}
@@ -72,7 +72,7 @@ class ProducerService @Autowired constructor(
 	 */
 	fun sendMessageWithPriority(message: MQMessage, priority: Int): Boolean {
 		logger.info("Sending message with priority $priority: ${message.id}")
-		return sendMessage(message)
+		return sendMessage(message.copy(priority = priority))
 	}
 
 	/**
@@ -88,7 +88,7 @@ class ProducerService @Autowired constructor(
 		// Set message properties (metadata)
 		try {
 			(textMessage as Message).setStringProperty("messageType", message.messageType)
-			(textMessage as Message).setIntProperty("priority", priority)
+			(textMessage as Message).jmsPriority = priority
 			message.correlationId?.let {
 				(textMessage as Message).setStringProperty("correlationId", it)
 			}
