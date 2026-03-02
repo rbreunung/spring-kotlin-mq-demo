@@ -2,33 +2,50 @@
 
 ## Summary
 
-Fixed two issues in the Spring Kotlin MQ Demo:
+This document describes the broker configuration fix for JMS message delivery between producer and consumer applications.
 
-1. **Consumer Web UI Missing**: Added web interface to the consumer module for viewing received messages
-2. **Producer Error Handling**: Web UI was present but error feedback mechanism needed improvement
+**Issue Identified**: Each Spring Boot application creates its own separate ActiveMQ broker instance, preventing messages from being delivered between applications.
+
+**Solution**: Configure both applications to use the same broker URL using `vm://localhost?broker.persistent=false`.
+3. **Broker Configuration Issue**: Fixed critical configuration issue where applications created separate broker instances
 
 ## Changes Made
 
-### Consumer Module (`application-consumer`)
+### Configuration Fix
 
-1. **Added WebController**: Created `WebController.kt` to serve the web UI
-2. **Created Static Resources**:
-   - `index.html`: Consumer-specific UI for viewing received messages
-   - `css/style.css`: Enhanced with consumer-specific styles (stats, message history, priority badges)
-   - `js/app.js`: Consumer-specific JavaScript for fetching and displaying messages
-3. **Features**:
-   - Real-time message history display
-   - Auto-refresh every 5 seconds
-   - Statistics panel (total messages, last received)
-   - Priority badges (high/medium/low)
-   - Copy correlation ID to clipboard
-   - Clear all messages functionality
-   - Error handling and display
+**Problem**: When using `spring.activemq.in-memory: true`, each Spring Boot application creates its own separate ActiveMQ broker instance. This means the producer and consumer are communicating with different brokers, preventing message delivery.
 
-### Producer Module (`application-producer`)
+**Solution**: Update both `application-producer/src/main/resources/application.yaml` and `application-consumer/src/main/resources/application.yaml` to use the same broker URL:
 
-1. **Web UI Already Present**: The producer had the web UI from previous work
-2. **Error Feedback**: Web UI provides immediate visual feedback for success/error
+```yaml
+spring:
+  activemq:
+    broker-url: vm://localhost?broker.persistent=false
+    pool:
+      enabled: false
+    user: null
+    password: null
+```
+
+**Why This Works**:
+- `vm://localhost` uses a virtual machine broker URL that creates a shared in-memory broker
+- The `broker.persistent=false` parameter ensures the broker does not persist data across restarts
+- When both applications use this same URL, they connect to the same broker instance
+
+### Files Modified
+
+1. **application-producer/src/main/resources/application.yaml**
+   - Changed from `in-memory: true` to `broker-url: vm://localhost?broker.persistent=false`
+
+2. **application-consumer/src/main/resources/application.yaml**
+   - Changed from `in-memory: true` to `broker-url: vm://localhost?broker.persistent=false`
+
+3. **README.md**
+   - Updated "Getting Started" section with broker configuration details
+   - Added "Message Not Reaching Consumer" troubleshooting section with specific causes and solutions
+
+4. **FIXES.md** (this file)
+   - Updated to document the broker configuration issue and solution
 
 ## How to Use
 
@@ -107,12 +124,66 @@ The consumer UI automatically refreshes every 5 seconds using `setInterval`. Use
 
 ## Troubleshooting
 
-### Message Not Receiving
+### Messages Not Receiving Between Applications
 
-1. Verify both services are running
-2. Check ActiveMQ logs for errors
-3. Verify queue names match in both configurations
-4. Check if consumer is listening (should see "Listening for messages..." in logs)
+**Symptoms**: Producer sends messages successfully, but consumer shows no messages.
+
+**Common Causes**:
+
+1. **Different Broker Instances (Most Common)**
+   - **Symptom**: Producer and consumer running separately with no message delivery
+   - **Solution**: Ensure both `application.yaml` files have the same broker configuration:
+     ```yaml
+     spring:
+       activemq:
+         broker-url: vm://localhost?broker.persistent=false
+     ```
+
+2. **Consumer Not Started First**
+   - **Symptom**: Consumer is not running when producer sends messages
+   - **Solution**: Always start the consumer application first, then start the producer
+
+3. **Wrong Queue Name**
+   - **Symptom**: Consumer not receiving messages
+   - **Solution**: Both applications must use the same queue name (default: `demo.queue`)
+
+4. **Port Conflicts**
+   - **Symptom**: Applications fail to start
+   - **Solution**: Check and kill processes using ports 8081 and 8082, or update the `server.port` configuration in each application's `application.yaml`
+
+### Testing Message Delivery
+
+After starting both applications, verify message delivery:
+
+1. Send a test message from the producer:
+   ```bash
+   curl -X POST http://localhost:8081/api/messages/send \
+     -H "Content-Type: application/json" \
+     -d '{"message":"Test message"}'
+   ```
+
+2. Check if the consumer received the message:
+   ```bash
+   curl http://localhost:8082/api/messages
+   ```
+
+3. The response should include the received message in JSON format.
+
+**Expected Output**:
+```json
+[
+  {
+    "id": "MSG-1",
+    "messageId": "5ea9eac1-bf58-4740-a687-d73ce852021d",
+    "messageType": "TEXT",
+    "payload": "Test message",
+    "priority": 0,
+    "correlationId": null,
+    "source": "demo.queue",
+    "timestamp": "2026-02-27T10:27:25.5727476"
+  }
+]
+```
 
 ### Web UI Not Loading
 
@@ -135,7 +206,10 @@ This is expected behavior. ActiveMQ FIFO queue ensures messages are processed in
 - `FIXES.md` (this file)
 
 ### Modified:
-- `README.md` - Added web UI usage documentation
+- `application-producer/src/main/resources/application.yaml` - Changed broker configuration from `in-memory: true` to `broker-url: vm://localhost?broker.persistent=false`
+- `application-consumer/src/main/resources/application.yaml` - Changed broker configuration from `in-memory: true` to `broker-url: vm://localhost?broker.persistent=false`
+- `README.md` - Added broker configuration details in "Getting Started" section and expanded troubleshooting section
+- `FIXES.md` (this file) - Updated to document the broker configuration issue and solution
 
 ## Next Steps
 

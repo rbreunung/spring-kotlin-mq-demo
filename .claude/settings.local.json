@@ -2,18 +2,17 @@
   "permissions": {
     "allow": [
       "Bash(find:*)",
-      "Bash(./gradlew build:*)",
-      "Bash(./gradlew clean:*)",
-      "Bash(./gradlew dependencies:*)",
-      "Bash(./gradlew :shared:dependencies:*)",
-      "Bash(./gradlew compileKotlin:*)",
       "Bash(./gradlew:*)",
+      "Bash(../gradlew:*)",
       "Bash(test:*)",
       "Bash(curl:*)",
       "Bash(ls:*)",
       "Bash(head:*)",
       "WebSearch",
-      "WebFetch(domain:mvnrepository.com)"
+      "WebFetch(domain:mvnrepository.com)",
+      "Bash(netstat:*)",
+      "Bash(jps:*)",
+      "Bash(tasklist:*)"
     ]
   },
   "enabledPlugins": {

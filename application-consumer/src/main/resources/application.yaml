@@ -2,8 +2,8 @@ spring:
   application:
     name: consumer-service
   activemq:
-    # Embedded ActiveMQ configuration
-    in-memory: true
+    # Use shared embedded broker
+    broker-url: vm://localhost?broker.persistent=false
     pool:
       enabled: false
     user: null
@@ -17,8 +17,8 @@ logging:
   level:
     de.antrophos.demo.spring.mq_demo.consumer: INFO
     de.antrophos.demo.spring.mq_demo.shared: INFO
-    org.springframework.jms: INFO
-    org.apache.activemq: WARN
+    org.springframework.jms: DEBUG
+    org.apache.activemq: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

@@ -49,14 +49,36 @@ The project builds successfully with unit tests for:
 
 Note: Spring Boot integration tests require careful configuration to avoid configuration binding issues. See the [Troubleshooting](#troubleshooting) section for details.
 
-The project builds successfully with unit tests for:
+### Important: Configuration for Shared Broker
 
-- Message creation and validation
-- Basic logic tests
+**This is a common issue**: Each Spring Boot application creates its own separate ActiveMQ broker instance. To enable message delivery between producer and consumer, both applications must be configured to use the **same broker URL**.
 
-Note: Spring Boot integration tests require careful configuration to avoid configuration binding issues. See the [Troubleshooting](#troubleshooting) section for details.
+Both `application-producer/src/main/resources/application.yaml` and `application-consumer/src/main/resources/application.yaml` must have:
 
-### Run the Producer Application
+```yaml
+spring:
+  activemq:
+    broker-url: vm://localhost?broker.persistent=false
+    pool:
+      enabled: false
+    user: null
+    password: null
+```
+
+The `vm://localhost` URL creates a shared in-memory broker. The `broker.persistent=false` parameter ensures the broker does not persist data across restarts.
+
+### Run the Applications
+
+**Start the consumer first** (it will start listening to the queue):
+
+```bash
+cd application-consumer
+../gradlew bootRun
+```
+
+The consumer application will start on port 8082.
+
+**Start the producer in a separate terminal**:
 
 ```bash
 cd application-producer
@@ -65,16 +87,7 @@ cd application-producer
 
 The producer application will start on port 8081.
 
-### Run the Consumer Application
-
-In a separate terminal:
-
-```bash
-cd application-consumer
-../gradlew bootRun
-```
-
-The consumer application will start on port 8082.
+**Alternative**: If you need to change the ports, update the `server.port` configuration in each application's `application.yaml` file.
 
 ### Using the Web UIs
 
@@ -283,12 +296,44 @@ implementation("org.springframework.boot:spring-boot-starter-activemq")
 
 ### Message Not Reaching Consumer
 
-Common reasons:
+**Common Issue**: Messages are not being delivered from producer to consumer.
 
-1. **Consumer not running**: Ensure the consumer application is started before sending messages
-2. **Wrong queue name**: Verify the queue name matches in both producer and consumer configuration
-3. **Queue not created**: ActiveMQ creates queues automatically, but ensure your configuration is correct
-4. **Network issues**: If using external broker, check firewall and network connectivity
+**Causes and Solutions**:
+
+1. **Different Broker Instances**: Each Spring Boot application creates its own separate ActiveMQ broker.
+   - **Solution**: Ensure both `application-producer/src/main/resources/application.yaml` and `application-consumer/src/main/resources/application.yaml` have the same broker configuration:
+     ```yaml
+     spring:
+       activemq:
+         broker-url: vm://localhost?broker.persistent=false
+     ```
+
+2. **Consumer Not Running**: The consumer must be started and listening before messages are sent.
+   - **Solution**: Start the consumer application first, then start the producer.
+
+3. **Wrong Queue Name**: The queue name must match between producer and consumer.
+   - **Solution**: Both applications must use the same queue name (default: `demo.queue`).
+
+4. **Network Issues**: If using an external broker, check firewall and network connectivity.
+   - **Solution**: Ensure both applications can connect to the broker.
+
+**Testing Message Delivery**:
+
+After starting both applications, send a test message from the producer:
+
+```bash
+curl -X POST http://localhost:8081/api/messages/send \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Test message"}'
+```
+
+Check if the consumer received the message:
+
+```bash
+curl http://localhost:8082/api/messages
+```
+
+The response should include the received message in JSON format.
 
 ---
 

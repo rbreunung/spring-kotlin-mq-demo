@@ -2,8 +2,8 @@ spring:
   application:
     name: producer-service
   activemq:
-    # Embedded ActiveMQ configuration
-    in-memory: true
+    # Use shared embedded broker
+    broker-url: vm://localhost?broker.persistent=false
     pool:
       enabled: false
     user: null

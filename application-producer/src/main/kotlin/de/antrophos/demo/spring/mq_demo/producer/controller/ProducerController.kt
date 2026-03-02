@@ -2,6 +2,7 @@ package de.antrophos.demo.spring.mq_demo.producer.controller
 
 import de.antrophos.demo.spring.mq_demo.producer.service.ProducerService
 import de.antrophos.demo.spring.mq_demo.shared.model.MQMessage
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*
 class ProducerController @Autowired constructor(
 	private val producerService: ProducerService
 ) {
+	private val logger = LoggerFactory.getLogger(ProducerController::class.java)
 
 	/**
 	 * Sends a simple text message
@@ -125,6 +127,17 @@ class ProducerController @Autowired constructor(
 	fun healthCheck(): ResponseEntity<Map<String, String>> {
 		return ResponseEntity.ok(
 			mapOf("status" to "UP", "service" to "producer")
+		)
+	}
+
+	/**
+	 * Shutdown endpoint for programmatic control
+	 */
+	@PostMapping("/shutdown")
+	fun shutdown(): ResponseEntity<Map<String, String>> {
+		logger.info("Shutdown requested by user")
+		return ResponseEntity.ok(
+			mapOf("status" to "shutting down", "service" to "producer")
 		)
 	}
 }

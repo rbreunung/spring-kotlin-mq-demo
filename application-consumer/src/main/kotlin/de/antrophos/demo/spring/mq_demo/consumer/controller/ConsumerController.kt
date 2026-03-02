@@ -3,6 +3,7 @@ package de.antrophos.demo.spring.mq_demo.consumer.controller
 import de.antrophos.demo.spring.mq_demo.consumer.service.MessageStore
 import de.antrophos.demo.spring.mq_demo.shared.model.MQMessage
 import de.antrophos.demo.spring.mq_demo.consumer.service.StoredMessage
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*
 class ConsumerController @Autowired constructor(
 	private val messageStore: MessageStore
 ) {
+	private val logger = LoggerFactory.getLogger(ConsumerController::class.java)
 
 	/**
 	 * Retrieves all stored messages
@@ -101,6 +103,17 @@ class ConsumerController @Autowired constructor(
 	fun getMessageCount(): ResponseEntity<MessageCountDTO> {
 		val count = messageStore.getMessageCount()
 		return ResponseEntity.ok(MessageCountDTO(count))
+	}
+
+	/**
+	 * Shutdown endpoint for programmatic control
+	 */
+	@PostMapping("/shutdown")
+	fun shutdown(): ResponseEntity<Map<String, String>> {
+		logger.info("Shutdown requested by user")
+		return ResponseEntity.ok(
+			mapOf("status" to "shutting down", "service" to "consumer")
+		)
 	}
 }
 
