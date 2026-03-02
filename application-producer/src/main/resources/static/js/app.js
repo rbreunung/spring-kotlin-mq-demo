@@ -9,6 +9,7 @@ const responseArea = document.getElementById('responseArea');
 const responseContent = document.getElementById('responseContent');
 const closeResponse = document.getElementById('closeResponse');
 const messageHistory = document.getElementById('messageHistory');
+const shutdownButton = document.getElementById('shutdownButton');
 
 // Toggle structured options based on message type
 messageType.addEventListener('change', () => {
@@ -158,6 +159,23 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// Shutdown button
+shutdownButton.addEventListener('click', async () => {
+    if (!confirm('Are you sure you want to shut down the producer service?')) return;
+
+    shutdownButton.disabled = true;
+    shutdownButton.textContent = 'Shutting down...';
+
+    try {
+        const response = await fetch('/shutdown', { method: 'POST' });
+        const data = await response.json();
+        showResponse(`Shutdown initiated: ${escapeHtml(data.status)}`, false);
+    } catch (error) {
+        // Server closes the connection before the response arrives — that is expected
+        showResponse('Shutdown initiated — server is stopping', false);
+    }
+});
 
 // Make correlation ID field copyable
 correlationId.addEventListener('click', function() {

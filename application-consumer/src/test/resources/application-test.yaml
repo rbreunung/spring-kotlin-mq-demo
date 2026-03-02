@@ -1,29 +1,36 @@
+# Top-level jms.queue-name used by @JmsListener(destination = "${jms.queue-name}")
+jms:
+  queue-name: test.queue
+
+# Disable System.exit() during tests so the test JVM is not killed
+app:
+  shutdown:
+    process-exit:
+      enabled: false
+
 spring:
   activemq:
+    # Use in-process vm:// broker to avoid needing a real TCP connection in tests.
+    # This MUST override application.yaml's tcp://localhost:61616.
+    broker-url: vm://localhost?broker.persistent=false
     in-memory: true
     pool:
       enabled: false
     user: null
     password: null
-  jms:
-    # Disable JMS for tests
-    cache:
-      enabled: false
-    pub-sub-domain: false
-    queue-name: test.queue
-  listener:
-    concurrency: 1
-    max-concurrency: 1
-    # Disable concurrency-related configuration to avoid parsing issues
-  activemq.listener:
-    concurrency: 1
-    max-concurrency: 1
-    ack-mode: auto
-    auto-startup: false
 
-# Disable logging during tests
+spring.jms:
+  cache:
+    enabled: false
+  pub-sub-domain: false
+
+# Disable auto-startup so tests control when the listener runs
+spring.jms.listener:
+  concurrency: 1
+  max-concurrency: 1
+  auto-startup: false
+  acknowledge: auto
+
 logging:
   level:
     de.antrophos.demo.spring.mq_demo: DEBUG
-    de.antrophos.demo.spring.mq_demo.consumer: DEBUG
-    de.antrophos.demo.spring.mq_demo.shared: DEBUG

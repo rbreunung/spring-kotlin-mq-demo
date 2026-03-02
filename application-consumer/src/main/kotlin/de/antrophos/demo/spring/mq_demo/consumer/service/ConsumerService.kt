@@ -12,10 +12,10 @@ import org.springframework.stereotype.Service
  */
 @Service
 class ConsumerService @Autowired constructor(
-	private val messageStore: MessageStore
+	private val messageStore: MessageStore,
+	private val objectMapper: ObjectMapper
 ) {
 	private val logger = LoggerFactory.getLogger(ConsumerService::class.java)
-	private val objectMapper = ObjectMapper()
 
 	/**
 	 * Processes a received message

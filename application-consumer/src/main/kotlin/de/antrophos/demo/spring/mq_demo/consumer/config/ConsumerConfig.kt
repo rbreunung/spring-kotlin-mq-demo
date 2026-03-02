@@ -33,12 +33,14 @@ class ConsumerConfig {
 	@Bean
 	fun jmsListenerContainerFactory(
 		connectionFactory: ConnectionFactory,
-		@Value("\${spring.jms.listener.concurrency:1}") concurrency: String
+		@Value("\${spring.jms.listener.concurrency:1}") concurrency: String,
+		@Value("\${spring.jms.listener.auto-startup:true}") autoStartup: Boolean
 	): org.springframework.jms.config.DefaultJmsListenerContainerFactory {
 		val factory = org.springframework.jms.config.DefaultJmsListenerContainerFactory()
 		factory.setConnectionFactory(connectionFactory)
 		factory.setSessionTransacted(true)
 		factory.setConcurrency(concurrency)
+		factory.setAutoStartup(autoStartup)
 		return factory
 	}
 }

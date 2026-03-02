@@ -188,6 +188,37 @@ header h1 {
     background: #475569;
 }
 
+/* Danger Button */
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 24px;
+    background: var(--error-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+.btn-danger:active {
+    transform: translateY(1px);
+}
+
+.btn-danger:disabled {
+    background: var(--secondary-color);
+    cursor: not-allowed;
+}
+
 /* Response Area */
 .response-area {
     margin-top: 20px;

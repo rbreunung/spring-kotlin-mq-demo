@@ -4,6 +4,7 @@ const totalMessagesEl = document.getElementById('totalMessages');
 const lastReceivedEl = document.getElementById('lastReceived');
 const refreshButton = document.getElementById('refreshMessages');
 const clearButton = document.getElementById('clearMessages');
+const shutdownButton = document.getElementById('shutdownButton');
 
 // Load messages on page load
 window.addEventListener('DOMContentLoaded', () => {
@@ -143,6 +144,22 @@ function updateStats(messages) {
         lastReceivedEl.textContent = formatTimestamp(lastMessage.timestamp);
     }
 }
+
+shutdownButton.addEventListener('click', async () => {
+    if (!confirm('Are you sure you want to shut down the producer service?')) return;
+
+    shutdownButton.disabled = true;
+    shutdownButton.textContent = 'Shutting down...';
+
+    try {
+        const response = await fetch('/shutdown', { method: 'POST' });
+        const data = await response.json();
+        showResponse(`Shutdown initiated: ${escapeHtml(data.status)}`, false);
+    } catch (error) {
+        // Server closes the connection before the response arrives — that is expected
+        showResponse('Shutdown initiated — server is stopping', false);
+    }
+});
 
 // Auto-refresh messages every 5 seconds
 let autoRefreshInterval;

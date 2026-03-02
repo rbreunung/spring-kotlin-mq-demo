@@ -8,18 +8,19 @@ import org.springframework.jms.annotation.JmsListener
 import jakarta.jms.Message
 import jakarta.jms.TextMessage
 import jakarta.jms.Session
-import jakarta.jms.Destination
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Component
 
 /**
  * JMS Message Listener that receives messages from the queue
  * Deserializes JSON payloads and delegates to ConsumerService for processing
  */
+@Component
 class MessageListener @Autowired constructor(
-	private val consumerService: ConsumerService
+	private val consumerService: ConsumerService,
+	private val objectMapper: ObjectMapper
 ) {
 	private val logger = LoggerFactory.getLogger(MessageListener::class.java)
-	private val objectMapper = ObjectMapper()
 
 	/**
 	 * Listens for messages from the configured queue/topic
@@ -33,9 +34,9 @@ class MessageListener @Autowired constructor(
 	)
 	fun onMessage(
 		message: Message,
-		session: Session,
-		destination: Destination
+		session: Session
 	) {
+		val destination = message.jmsDestination
 		try {
 			logger.info("Received JMS message from ${destination}")
 

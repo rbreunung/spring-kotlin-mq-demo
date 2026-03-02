@@ -1,16 +1,26 @@
+# Use vm://localhost (in-process broker) instead of TCP during tests
 spring:
   activemq:
-    in-memory: false
+    in-memory: true
+    broker-url: vm://localhost?broker.persistent=false
 
 spring.jms:
-  # Disable JMS for tests
   cache:
     enabled: false
   pub-sub-domain: false
 
-# Disable logging during tests
+# Disable the embedded TCP broker bean during tests (prevents port 61616 conflicts)
+activemq:
+  embedded:
+    tcp:
+      enabled: false
+
+# Disable System.exit() during tests so the test JVM is not killed
+app:
+  shutdown:
+    process-exit:
+      enabled: false
+
 logging:
   level:
     de.antrophos.demo.spring.mq_demo: DEBUG
-    de.antrophos.demo.spring.mq_demo.producer: DEBUG
-    de.antrophos.demo.spring.mq_demo.shared: DEBUG

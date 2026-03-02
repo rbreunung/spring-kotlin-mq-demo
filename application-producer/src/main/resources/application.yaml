@@ -2,12 +2,22 @@ spring:
   application:
     name: producer-service
   activemq:
-    # Use shared embedded broker
-    broker-url: vm://localhost?broker.persistent=false
+    # Use the embedded TCP broker started by ProducerConfig.embeddedActiveMQBroker()
+    broker-url: tcp://localhost:61616
     pool:
       enabled: false
     user: null
     password: null
+
+# Explicitly set the queue name (also used as default in ProducerConfig)
+jms:
+  queue-name: demo.queue
+
+# Enable embedded TCP broker so the consumer (separate JVM) can connect
+activemq:
+  embedded:
+    tcp:
+      enabled: true
 
 server:
   port: 8081

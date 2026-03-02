@@ -1,5 +1,6 @@
 package de.antrophos.demo.spring.mq_demo.producer.service
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import de.antrophos.demo.spring.mq_demo.shared.model.MQMessage
 import jakarta.jms.JMSException
 import jakarta.jms.Message
@@ -18,7 +19,8 @@ import org.springframework.stereotype.Service
  */
 @Service
 class ProducerService @Autowired constructor(
-	private val jmsTemplate: JmsTemplate
+	private val jmsTemplate: JmsTemplate,
+	private val objectMapper: ObjectMapper
 ) {
 	private val logger = LoggerFactory.getLogger(ProducerService::class.java)
 
@@ -35,7 +37,7 @@ class ProducerService @Autowired constructor(
 		return try {
 			logger.info("Sending message: ${message.id} - ${message.messageType} to queue: $defaultQueueName")
 
-			jmsTemplate.convertAndSend(defaultQueueName, message.payload) { textMessage ->
+			jmsTemplate.convertAndSend(defaultQueueName, objectMapper.writeValueAsString(message)) { textMessage ->
 				// Set JMS message properties
 				textMessage.jmsMessageID = message.id
 				textMessage.jmsTimestamp = message.timestamp.toEpochSecond(java.time.ZoneOffset.UTC) * 1000L
