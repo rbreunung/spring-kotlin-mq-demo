@@ -104,17 +104,6 @@ class ConsumerController @Autowired constructor(
 		val count = messageStore.getMessageCount()
 		return ResponseEntity.ok(MessageCountDTO(count))
 	}
-
-	/**
-	 * Shutdown endpoint for programmatic control
-	 */
-	@PostMapping("/shutdown")
-	fun shutdown(): ResponseEntity<Map<String, String>> {
-		logger.info("Shutdown requested by user")
-		return ResponseEntity.ok(
-			mapOf("status" to "shutting down", "service" to "consumer")
-		)
-	}
 }
 
 /**

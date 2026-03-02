@@ -18,7 +18,7 @@ The consumer must be running and listening before messages are sent.
 
 ```bash
 cd application-consumer
-./gradlew bootRun
+../gradlew bootRun
 ```
 
 Wait for logs showing: `Started ConsumerApplication in X.XXX seconds`
@@ -28,7 +28,7 @@ Open a new terminal window:
 
 ```bash
 cd application-producer
-./gradlew bootRun
+../gradlew bootRun
 ```
 
 Wait for logs showing: `Started ProducerApplication in X.XXX seconds`
@@ -50,12 +50,23 @@ curl http://localhost:8082/api/messages
 ```
 
 **Step 6: Shut Down Both Applications**
+
+**For Linux/macOS users:**
 ```bash
 # In the terminal where producer is running
 curl http://localhost:8081/shutdown
 
 # In the terminal where consumer is running
 curl http://localhost:8082/shutdown
+```
+
+**For Windows users (PowerShell):**
+```powershell
+# In the PowerShell terminal where producer is running
+Invoke-WebRequest -Method POST -Uri "http://localhost:8081/shutdown"
+
+# In the PowerShell terminal where consumer is running
+Invoke-WebRequest -Method POST -Uri "http://localhost:8082/shutdown"
 ```
 
 ### Option 2: Web UI Testing
@@ -92,7 +103,7 @@ Wait for the application to start on http://localhost:8081/
    - Correlation ID
 
 **Step 5: Stop Applications**
-Click the "Stop" button in the web UI or use the shutdown endpoint via curl as shown above.
+Click the "Stop" button in the web UI or use the shutdown endpoint via curl or PowerShell as shown above.
 
 ### Option 3: Automated Test Script
 
@@ -346,7 +357,8 @@ curl -X POST http://localhost:8081/api/messages/send/structured \
 - [ ] Check message count endpoint
 - [ ] Filter messages by type
 - [ ] Clear all messages
-- [ ] Shut down both applications cleanly via curl
+- [ ] Shut down both applications cleanly via curl or PowerShell
+- [ ] Verify shutdown endpoints return proper response
 - [ ] Verify no messages remain in storage after shutdown
 
 ## API Reference
@@ -359,7 +371,6 @@ curl -X POST http://localhost:8081/api/messages/send/structured \
 | POST | `/api/messages/send/structured` | Send structured message with metadata |
 | POST | `/api/messages/send/high-priority` | Send high-priority message (priority: 10) |
 | GET | `/api/health` | Health check |
-| POST | `/shutdown` | Shutdown endpoint |
 
 ### Consumer Endpoints
 
@@ -371,7 +382,13 @@ curl -X POST http://localhost:8081/api/messages/send/structured \
 | DELETE | `/api/messages` | Clear all messages |
 | GET | `/api/messages/count` | Get message count |
 | GET | `/api/health` | Health check |
-| POST | `/shutdown` | Shutdown endpoint |
+
+### Shutdown Endpoints
+
+| Service | Method | Endpoint | Description |
+|---------|--------|----------|-------------|
+| Producer | POST | `/shutdown` | Shutdown the producer application |
+| Consumer | POST | `/shutdown` | Shutdown the consumer application |
 
 ## Expected Outcomes
 

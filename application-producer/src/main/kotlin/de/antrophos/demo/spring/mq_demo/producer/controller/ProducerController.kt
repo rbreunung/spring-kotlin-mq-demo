@@ -129,15 +129,4 @@ class ProducerController @Autowired constructor(
 			mapOf("status" to "UP", "service" to "producer")
 		)
 	}
-
-	/**
-	 * Shutdown endpoint for programmatic control
-	 */
-	@PostMapping("/shutdown")
-	fun shutdown(): ResponseEntity<Map<String, String>> {
-		logger.info("Shutdown requested by user")
-		return ResponseEntity.ok(
-			mapOf("status" to "shutting down", "service" to "producer")
-		)
-	}
 }
