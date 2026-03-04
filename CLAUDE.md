@@ -57,11 +57,14 @@ This is a Spring Boot 3.5.11 demonstration project using Kotlin and Java Message
 
 ## Architecture
 
-This project follows the Spring Boot auto-configuration pattern with minimal manual setup. The project structure is organized as:
+This is a multi-module Gradle project:
 
-- **Main Application**: `src/main/kotlin/de/antrophos/demo/spring/mq_demo/SpringKotlinMqDemoApplication.kt`
-- **Resources**: Configuration files in `src/main/resources/`
-- **Tests**: Unit tests in `src/test/kotlin/de/antrophos/demo/spring/mq_demo/`
+```
+spring-kotlin-mq-demo/
+├── shared/                      # Shared model and config (MQMessage, JMSConfig)
+├── application-producer/        # Spring Boot app that sends messages (port 8081)
+└── application-consumer/        # Spring Boot app that receives messages (port 8082)
+```
 
 The project uses Kotlin features including:
 
@@ -90,7 +93,4 @@ The project uses Kotlin features including:
 - **Shell Preference**: On Windows 11, prefer PowerShell (`pwsh`) over bash for shell commands
   - Use `pwsh` instead of `bash` for terminal operations
   - PowerShell provides better Windows integration and is more suitable for Windows environments
-  - This is the default behavior when working in this project on Windows
-
-- **Prefer PowerShell (pwsh) over bash on Windows**: When using shell commands, prefer PowerShell syntax and syntax (`pwsh`) over bash, as this project runs on Windows 11
-- Use Unix-style paths in shell commands (forward slashes `/dev/null` not `NUL`) even when using PowerShell
+  - Use Unix-style paths (forward slashes `/dev/null` not `NUL`) even when using PowerShell

@@ -73,7 +73,7 @@ class MessageListenerTest {
 ```yaml
 spring:
   activemq:
-    in-memory: false
+    broker-url: vm://localhost?broker.persistent=false
   jms:
     queue-name: test.queue
 logging:
@@ -247,7 +247,9 @@ val testMessage = MQMessage.create(messageType = "TEST", payload = "Test payload
 ### Run tests with coverage
 
 ```bash
-./gradlew test jacocoTestReport
+# Note: JaCoCo plugin is not currently configured in build.gradle.kts
+# Add 'jacoco' plugin to enable: ./gradlew test jacocoTestReport
+./gradlew test
 ```
 
 ## Coverage Requirements

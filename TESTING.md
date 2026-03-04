@@ -125,7 +125,7 @@ echo "Consumer PID: $CONSUMER_PID"
 
 echo "⏳ Waiting for consumer to start..."
 for i in {1..20}; do
-    if curl -s http://localhost:8082/api/health > /dev/null 2>&1; then
+    if curl -s http://localhost:8082/api/messages/health > /dev/null 2>&1; then
         echo "✅ Consumer is ready!"
         break
     fi
@@ -140,7 +140,7 @@ echo "Producer PID: $PRODUCER_PID"
 
 echo "⏳ Waiting for producer to start..."
 for i in {1..10}; do
-    if curl -s http://localhost:8081/api/health > /dev/null 2>&1; then
+    if curl -s http://localhost:8081/api/messages/health > /dev/null 2>&1; then
         echo "✅ Producer is ready!"
         break
     fi
@@ -234,7 +234,7 @@ curl http://localhost:8082/api/messages/count | jq
 
 **1. Check if consumer is running and healthy:**
 ```bash
-curl http://localhost:8082/api/health
+curl http://localhost:8082/api/messages/health
 # Should return: {"status":"UP","service":"consumer"}
 ```
 
@@ -370,7 +370,7 @@ curl -X POST http://localhost:8081/api/messages/send/structured \
 | POST | `/api/messages/send` | Send simple text message |
 | POST | `/api/messages/send/structured` | Send structured message with metadata |
 | POST | `/api/messages/send/high-priority` | Send high-priority message (priority: 10) |
-| GET | `/api/health` | Health check |
+| GET | `/api/messages/health` | Health check |
 
 ### Consumer Endpoints
 

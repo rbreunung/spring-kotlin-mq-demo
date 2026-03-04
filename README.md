@@ -156,7 +156,7 @@ curl http://localhost:8081/api/messages/health
 
 You can view the ActiveMQ broker's Web Console:
 
-1. Access `http://localhost:61616/` (ActiveMQ default)
+1. Access `http://localhost:8161/` (ActiveMQ default web console)
 2. Use default credentials: `admin` / `admin`
 
 ## Project Structure

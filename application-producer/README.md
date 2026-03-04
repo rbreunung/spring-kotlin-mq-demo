@@ -270,19 +270,21 @@ Test coverage includes:
 
 ### Required Properties
 
-Add to `application.properties`:
+Add to `application.yaml`:
 
-```properties
-# JMS Configuration
-spring.jms.connection-factory=myConnectionFactory
-spring.jms.pub-sub-domain=false
+```yaml
+spring:
+  activemq:
+    broker-url: vm://localhost?broker.persistent=false
+  jms:
+    pub-sub-domain: false
 ```
 
 ### Queue Configuration
 
 Ensure the JMS queue exists:
 
-- Queue name: `DE.ANTHROPOS.DEMO.SPRING.MQ_DEMO.QUEUE`
+- Queue name: `demo.queue`
 
 ---
 
